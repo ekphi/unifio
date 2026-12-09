@@ -4,9 +4,9 @@
     .fingerprint = 0xaf6957c198fd2e01,
     .minimum_zig_version = "0.16.0",
     .dependencies = .{
-        .sokol = .{
-            .url = "git+https://github.com/floooh/sokol-zig.git#8569775b2f7f6936569d3532fc77715cf03d90a7",
-            .hash = "sokol-0.1.0-pb1HK-wxRABE36inIV-J6-TXTr_1gb3aZOX-qXnxjgJE",
+        .sdl = .{
+            .url = "https://github.com/castholm/SDL/archive/refs/tags/v0.5.4+3.4.16.tar.gz",
+            .hash = "sdl-0.5.4+3.4.16-SDL--sQ4qAH3kwC19Zs1kxdHplaSDnWl2MUptZD4AItI",
         },
     },
     .paths = .{
