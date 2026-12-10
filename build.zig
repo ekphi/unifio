@@ -3,10 +3,25 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const strip = b.option(bool, "strip", "Strip debug information") orelse false;
+
+    const sdl_dep = b.dependency("sdl3", .{
+        .target = target,
+        .optimize = optimize,
+        .c_sdl_preferred_linkage = .static,
+        .c_sdl_strip = strip,
+        .c_sdl_lto = .none,
+        .main = false,
+    });
+    const sdl = sdl_dep.module("sdl3");
 
     const mod = b.addModule("unifio", .{
         .root_source_file = b.path("src/root.zig"),
         .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "sdl", .module = sdl },
+        },
     });
 
     const example = b.addExecutable(.{
@@ -15,6 +30,7 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("examples/example.zig"),
             .target = target,
             .optimize = optimize,
+            .strip = strip,
             .imports = &.{
                 .{ .name = "unifio", .module = mod },
             },

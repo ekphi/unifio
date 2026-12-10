@@ -1,6 +1,3 @@
-const std = @import("std");
-const Io = std.Io;
-
-pub fn printMessage(w: *Io.Writer) Io.Writer.Error!void {
-    try w.print("This is UnifIO.\n", .{});
-}
+pub const Grid = @import("Grid.zig");
+pub const Event = @import("event.zig").Event;
+pub const app = @import("app.zig");
