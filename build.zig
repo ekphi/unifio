@@ -8,10 +8,14 @@ pub fn build(b: *std.Build) void {
     const sdl_dep = b.dependency("sdl3", .{
         .target = target,
         .optimize = optimize,
+
         .c_sdl_preferred_linkage = .static,
         .c_sdl_strip = strip,
         .c_sdl_lto = .none,
+
         .main = false,
+        .ext_ttf = true,
+        .ttf_enable_harfbuzz = false,
     });
     const sdl = sdl_dep.module("sdl3");
 

@@ -1,6 +1,7 @@
 const Grid = @This();
 
 const sdl = @import("sdl");
+const TextEngine = @import("TextEngine.zig");
 const Window = sdl.video.Window;
 const Renderer = sdl.render.Renderer;
 const Color = sdl.pixels.Color;
@@ -8,9 +9,24 @@ const ColorF = sdl.pixels.FColor;
 
 window: Window,
 renderer: Renderer,
+text_engine: TextEngine,
+
+width: usize,
+height: usize,
+
+cell_width: usize,
+cell_height: usize,
+
 background_color: Color,
 
-pub fn init(title: [:0]const u8, width: usize, height: usize, bg_color: Color) !Grid {
+pub fn init(
+    title: [:0]const u8,
+    width: usize,
+    height: usize,
+    bg_color: Color,
+    font_path: [:0]const u8,
+    font_size_pt: f32,
+) !Grid {
     const window_flags: Window.Flags = .{
         .resizable = true,
         .high_pixel_density = true,
@@ -21,25 +37,41 @@ pub fn init(title: [:0]const u8, width: usize, height: usize, bg_color: Color) !
         renderer.deinit();
     }
 
+    var text_engine: TextEngine = try .init(renderer, font_path, font_size_pt);
+    errdefer text_engine.deinit();
+
     return .{
         .window = window,
         .renderer = renderer,
+        .text_engine = text_engine,
+
+        .width = width,
+        .height = height,
+
+        .cell_width = text_engine.width,
+        .cell_height = text_engine.height,
+
         .background_color = bg_color,
     };
 }
 
 pub fn deinit(self: *Grid) void {
+    self.text_engine.deinit();
     self.renderer.deinit();
     self.window.deinit();
     self.* = undefined;
 }
 
-fn setDrawColor(self: Grid, color: Color) !void {
-    try self.renderer.setDrawColor(color);
-}
-
-fn setDrawColorF(self: Grid, color: ColorF) !void {
-    try self.renderer.setDrawColorFloat(color);
+pub fn drawCharAt(self: *Grid, char: u8, y: usize, x: usize) !void {
+    const texture = try self.text_engine.getGlyphTexture(char);
+    const dst: sdl.rect.FRect = .{
+        .x = @floatFromInt(x * self.cell_width),
+        .y = @floatFromInt(y * self.cell_height),
+        .w = @floatFromInt(self.cell_width),
+        .h = @floatFromInt(self.cell_height),
+    };
+    try texture.setColorMod(0, 0, 0);
+    try self.renderer.renderTexture(texture, null, dst);
 }
 
 pub fn setBackgroundColor(self: *Grid, color: Color) !void {
@@ -53,4 +85,12 @@ pub fn clear(self: Grid) !void {
 
 pub fn present(self: Grid) !void {
     try self.renderer.present();
+}
+
+fn setDrawColor(self: Grid, color: Color) !void {
+    try self.renderer.setDrawColor(color);
+}
+
+fn setDrawColorF(self: Grid, color: ColorF) !void {
+    try self.renderer.setDrawColorFloat(color);
 }
