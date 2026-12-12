@@ -18,7 +18,7 @@ fn init_callback(init: app.Init) !struct { State, app.CallbackResult } {
         "UnifIO Example",
         800,
         600,
-        .{ .r = 128, .g = 128, .b = 255, .a = 255 },
+        .white,
         font_path,
         font_size_pt,
     );
@@ -34,12 +34,12 @@ fn iterate_callback(state: *State) !app.CallbackResult {
     const grid = &state.grid;
     try grid.clear();
 
-    try grid.drawCharAt('u', 0, 0);
-    try grid.drawCharAt('n', 0, 3);
-    try grid.drawCharAt('i', 2, 0);
-    try grid.drawCharAt('f', 2, 3);
-    try grid.drawCharAt('I', 1, 1);
-    try grid.drawCharAt('O', 1, 2);
+    try grid.drawCharColorAt('u', .light_gray, 0, 0);
+    try grid.drawCharColorAt('n', .gray, 0, 3);
+    try grid.drawCharColorAt('i', .gray, 2, 0);
+    try grid.drawCharColorAt('f', .light_gray, 2, 3);
+    try grid.drawCharColorAt('I', .black, 1, 1);
+    try grid.drawCharColorAt('O', .black, 1, 2);
 
     try grid.present();
     return .proceed;

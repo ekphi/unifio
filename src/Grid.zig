@@ -1,11 +1,11 @@
 const Grid = @This();
 
 const sdl = @import("sdl");
-const TextEngine = @import("TextEngine.zig");
 const Window = sdl.video.Window;
 const Renderer = sdl.render.Renderer;
-const Color = sdl.pixels.Color;
-const ColorF = sdl.pixels.FColor;
+const TextEngine = @import("TextEngine.zig");
+const Color = @import("Color.zig");
+
 
 window: Window,
 renderer: Renderer,
@@ -62,9 +62,10 @@ pub fn deinit(self: *Grid) void {
     self.* = undefined;
 }
 
-/// Draw the character at given position. Returns error when the given position
-/// is out of bounds.
-pub fn drawCharAt(self: *Grid, char: u8, y: usize, x: usize) !void {
+/// Draw the character with `color` at given position. The alpha channel of
+/// `color` is ignored because it is not used in color modulation. The given
+/// position must be within bounds.
+pub fn drawCharColorAt(self: *Grid, char: u8, color: Color, y: usize, x: usize) !void {
     if (y >= self.height or x >= self.width) return error.OutOfBounds;
 
     const texture = try self.text_engine.getGlyphTexture(char);
@@ -74,7 +75,7 @@ pub fn drawCharAt(self: *Grid, char: u8, y: usize, x: usize) !void {
         .w = @floatFromInt(self.cell_width),
         .h = @floatFromInt(self.cell_height),
     };
-    try texture.setColorMod(0, 0, 0);
+    texture.setColorMod(color.r, color.g, color.b) catch return error.ColorModUnsupported;
     try self.renderer.renderTexture(texture, null, dst);
 }
 
@@ -92,9 +93,5 @@ pub fn present(self: Grid) !void {
 }
 
 fn setDrawColor(self: Grid, color: Color) !void {
-    try self.renderer.setDrawColor(color);
-}
-
-fn setDrawColorF(self: Grid, color: ColorF) !void {
-    try self.renderer.setDrawColorFloat(color);
+    try self.renderer.setDrawColor(color.toSdl());
 }
