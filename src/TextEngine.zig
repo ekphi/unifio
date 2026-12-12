@@ -2,6 +2,7 @@ const TextEngine = @This();
 
 const sdl = @import("sdl");
 const ttf = sdl.ttf;
+const Color = @import("Color.zig");
 
 font: ttf.Font,
 width: usize,
@@ -45,8 +46,8 @@ pub fn getGlyphTexture(self: *TextEngine, char: u8) !sdl.render.Texture {
     if (!(32 <= char and char <= 126)) return error.CharNotPrintable;
     if (self.cache[char - 32]) |texture| return texture;
 
-    const white: ttf.Color = .{ .r = 255, .g = 255, .b = 255, .a = 255 };
-    const surface = try self.font.renderGlyphBlended(char, white);
+    const white: Color = .white;
+    const surface = try self.font.renderGlyphBlended(char, white.toTtf());
     defer surface.deinit();
 
     const texture = try self.renderer.createTextureFromSurface(surface);
