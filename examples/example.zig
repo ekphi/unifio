@@ -16,8 +16,8 @@ fn init_callback(init: app.Init) !struct { State, app.CallbackResult } {
 
     var grid: unifio.Grid = try .init(
         "UnifIO Example",
-        800,
         600,
+        800,
         .white,
         font_path,
         font_size_pt,
@@ -48,14 +48,18 @@ fn iterate_callback(state: *State) !app.CallbackResult {
 }
 
 fn event_callback(state: *State, e: unifio.Event) !app.CallbackResult {
-    return switch (e) {
-        .resize => |data| blk: {
-            state.grid.resize(data.height, data.width);
-            break :blk .proceed;
+    switch (e) {
+        .resized => {
+            state.grid.resize() catch return .exit_failure;
+            return .proceed;
         },
-        .quit => .exit_success,
-        else => .proceed,
-    };
+        .rescaled => {
+            state.grid.rescale() catch return .exit_failure;
+            return .proceed;
+        },
+        .quit => return .exit_success,
+        else => return .proceed,
+    }
 }
 
 fn quit_callback(state: ?*State, _: app.CallbackResult) void {
