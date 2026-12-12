@@ -10,19 +10,24 @@ window: Window,
 renderer: Renderer,
 text_engine: TextEngine,
 
-height: usize,
-width: usize,
+scale: f32,
 
-cell_height: usize,
-cell_width: usize,
+height: u32,
+width: u32,
+
+/// In physical pixels.
+cell_height: u32,
+/// In physical pixels.
+cell_width: u32,
 
 background_color: Color,
 
-/// Each process must have at most one `Grid` at a time.
+/// Each process must have at most one `Grid` at a time. `height` and `width`
+/// are in logical pixels.
 pub fn init(
     title: [:0]const u8,
-    width: usize,
-    height: usize,
+    height: u32,
+    width: u32,
     bg_color: Color,
     font_path: [:0]const u8,
     font_size_pt: f32,
@@ -36,8 +41,10 @@ pub fn init(
         window.deinit();
         renderer.deinit();
     }
+    const scale = try window.getDisplayScale();
+    const phy_width, const phy_height = try window.getSizeInPixels();
 
-    var text_engine: TextEngine = try .init(renderer, font_path, font_size_pt);
+    var text_engine: TextEngine = try .init(renderer, font_path, font_size_pt, scale);
     errdefer text_engine.deinit();
 
     return .{
@@ -45,8 +52,10 @@ pub fn init(
         .renderer = renderer,
         .text_engine = text_engine,
 
-        .height = height / text_engine.height,
-        .width = width / text_engine.width,
+        .scale = scale,
+
+        .height = @as(u32, @intCast(phy_height)) / text_engine.height,
+        .width = @as(u32, @intCast(phy_width)) / text_engine.width,
 
         .cell_height = text_engine.height,
         .cell_width = text_engine.width,
@@ -62,9 +71,18 @@ pub fn deinit(self: *Grid) void {
     self.* = undefined;
 }
 
-pub fn resize(self: *Grid, height: usize, width: usize) void {
-    self.height = height / self.cell_height;
-    self.width = width / self.cell_width;
+pub fn resize(self: *Grid) !void {
+    const phy_width, const phy_height = try self.window.getSizeInPixels();
+    self.height = @as(u32, @intCast(phy_height)) / self.cell_height;
+    self.width = @as(u32, @intCast(phy_width)) / self.cell_width;
+}
+
+pub fn rescale(self: *Grid) !void {
+    const scale = try self.window.getDisplayScale();
+    try self.text_engine.rescale(scale);
+    self.scale = scale;
+    self.cell_height = self.text_engine.height;
+    self.cell_width = self.text_engine.width;
 }
 
 /// Draw the character with given foreground color, (optional) background

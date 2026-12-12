@@ -5,40 +5,72 @@ const ttf = sdl.ttf;
 const Color = @import("Color.zig");
 
 font: ttf.Font,
-width: usize,
-height: usize,
+size_pt: f32,
+/// Logical DPI.
+dpi: u32,
+/// In physical pixels.
+width: u32,
+/// In physical pixels.
+height: u32,
 cache: [95]?sdl.render.Texture,
 renderer: sdl.render.Renderer,
+
+const base_dpi = 96;
 
 pub fn init(
     renderer: sdl.render.Renderer,
     path: [:0]const u8,
     size_pt: f32,
+    scale: f32,
 ) !TextEngine {
     try ttf.init();
     errdefer ttf.quit();
 
-    const font: ttf.Font = try .init(path, size_pt);
+    const dpi: u32 = @intFromFloat(scale * base_dpi);
+    const font: ttf.Font = try .initWithProperties(.{
+        .filename = path,
+        .size = size_pt,
+        .horizontal_dpi = dpi,
+        .vertical_dpi = dpi,
+    });
     errdefer font.deinit();
     if (!font.isFixedWidth()) return error.FontNotMonospace;
     font.setKerning(false);
 
-    const height: u32 = @intCast(font.getHeight());
-    const metrics = try font.getGlyphMetrics('M');
-    const advance: u32 = @intCast(metrics.advance);
-
-    return .{
+    var text_engine: TextEngine = .{
         .font = font,
-        .width = @max(height / 2, advance),
-        .height = @max(advance * 2, height),
+        .size_pt = size_pt,
+        .dpi = dpi,
+        .width = undefined,
+        .height = undefined,
         .cache = @splat(null),
         .renderer = renderer,
     };
+    try text_engine.calcSize();
+    return text_engine;
 }
+
 pub fn deinit(self: *TextEngine) void {
     self.font.deinit();
     ttf.quit();
     self.* = undefined;
+}
+
+pub fn calcSize(self: *TextEngine) !void {
+    const height: u32 = @intCast(self.font.getHeight());
+    const metrics = try self.font.getGlyphMetrics('M');
+    const advance: u32 = @intCast(metrics.advance);
+
+    self.width = @max(height / 2, advance);
+    self.height = @max(advance * 2, height);
+}
+
+pub fn rescale(self: *TextEngine, scale: f32) !void {
+    const dpi: u32 = @intFromFloat(scale * base_dpi);
+    try self.font.setSizeDpi(self.size_pt, dpi, dpi);
+    try self.calcSize();
+    self.dpi = dpi;
+    self.cache = @splat(null);
 }
 
 /// Printable ASCII only.
