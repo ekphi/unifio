@@ -51,6 +51,7 @@ pub fn init(
 }
 
 pub fn deinit(self: *TextEngine) void {
+    for (self.cache) |cache| if (cache) |texture| texture.deinit();
     self.font.deinit();
     ttf.quit();
     self.* = undefined;
@@ -70,6 +71,7 @@ pub fn rescale(self: *TextEngine, scale: f32) !void {
     try self.font.setSizeDpi(self.size_pt, dpi, dpi);
     try self.calcSize();
     self.dpi = dpi;
+    for (self.cache) |cache| if (cache) |texture| texture.deinit();
     self.cache = @splat(null);
 }
 
