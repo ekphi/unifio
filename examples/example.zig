@@ -34,12 +34,12 @@ fn iterate_callback(state: *State) !app.CallbackResult {
     const grid = &state.grid;
     try grid.clear();
 
-    try grid.drawCharColorAt('u', .light_gray, 0, 0);
-    try grid.drawCharColorAt('n', .gray, 0, 3);
-    try grid.drawCharColorAt('i', .gray, 2, 0);
-    try grid.drawCharColorAt('f', .light_gray, 2, 3);
-    try grid.drawCharColorAt('I', .black, 1, 1);
-    try grid.drawCharColorAt('O', .black, 1, 2);
+    try grid.drawCharColorAt('u', .light_gray, .black, 0, 0);
+    try grid.drawCharColorAt('n', .gray, .black, 0, 3);
+    try grid.drawCharColorAt('i', .gray, .black, 2, 0);
+    try grid.drawCharColorAt('f', .light_gray, .black, 2, 3);
+    try grid.drawCharFgAt('I', .black, 1, 1);
+    try grid.drawCharFgAt('O', .black, 1, 2);
 
     try grid.present();
     return .proceed;
