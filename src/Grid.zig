@@ -6,7 +6,6 @@ const Renderer = sdl.render.Renderer;
 const TextEngine = @import("TextEngine.zig");
 const Color = @import("Color.zig");
 
-
 window: Window,
 renderer: Renderer,
 text_engine: TextEngine,
@@ -19,6 +18,7 @@ cell_width: usize,
 
 background_color: Color,
 
+/// Each process must have at most one `Grid` at a time.
 pub fn init(
     title: [:0]const u8,
     width: usize,
@@ -62,6 +62,11 @@ pub fn deinit(self: *Grid) void {
     self.* = undefined;
 }
 
+pub fn resize(self: *Grid, height: usize, width: usize) void {
+    self.height = height / self.cell_height;
+    self.width = width / self.cell_width;
+}
+
 /// Draw the character with given foreground color, (optional) background
 /// color, and position. The alpha channel of `fg` is overridden with 255. The
 /// given position must be within bounds.
@@ -70,10 +75,10 @@ pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: usize, x
 
     const texture = try self.text_engine.getGlyphTexture(char);
     const dst: sdl.rect.FRect = .{
-        .x = @floatFromInt(x * self.cell_width),
         .y = @floatFromInt(y * self.cell_height),
-        .w = @floatFromInt(self.cell_width),
+        .x = @floatFromInt(x * self.cell_width),
         .h = @floatFromInt(self.cell_height),
+        .w = @floatFromInt(self.cell_width),
     };
 
     if (bg) |color| {

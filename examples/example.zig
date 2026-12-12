@@ -34,19 +34,25 @@ fn iterate_callback(state: *State) !app.CallbackResult {
     const grid = &state.grid;
     try grid.clear();
 
-    try grid.drawCharColorAt('u', .light_gray, .black, 0, 0);
-    try grid.drawCharColorAt('n', .gray, .black, 0, 3);
-    try grid.drawCharColorAt('i', .gray, .black, 2, 0);
-    try grid.drawCharColorAt('f', .light_gray, .black, 2, 3);
-    try grid.drawCharFgAt('I', .black, 1, 1);
-    try grid.drawCharFgAt('O', .black, 1, 2);
+    if (grid.height >= 3 and grid.width >= 4) {
+        try grid.drawCharColorAt('u', .light_gray, .black, 0, 0);
+        try grid.drawCharColorAt('n', .gray, .black, 0, 3);
+        try grid.drawCharColorAt('i', .gray, .black, 2, 0);
+        try grid.drawCharColorAt('f', .light_gray, .black, 2, 3);
+        try grid.drawCharFgAt('I', .black, 1, 1);
+        try grid.drawCharFgAt('O', .black, 1, 2);
+    }
 
     try grid.present();
     return .proceed;
 }
 
-fn event_callback(_: *State, e: unifio.Event) !app.CallbackResult {
+fn event_callback(state: *State, e: unifio.Event) !app.CallbackResult {
     return switch (e) {
+        .resize => |data| blk: {
+            state.grid.resize(data.height, data.width);
+            break :blk .proceed;
+        },
         .quit => .exit_success,
         else => .proceed,
     };
