@@ -62,10 +62,10 @@ pub fn deinit(self: *Grid) void {
     self.* = undefined;
 }
 
-/// Draw the character with `color` at given position. The alpha channel of
-/// `color` is ignored because it is not used in color modulation. The given
-/// position must be within bounds.
-pub fn drawCharColorAt(self: *Grid, char: u8, color: Color, y: usize, x: usize) !void {
+/// Draw the character with given foreground color, (optional) background
+/// color, and position. The alpha channel of `fg` is overridden with 255. The
+/// given position must be within bounds.
+pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: usize, x: usize) !void {
     if (y >= self.height or x >= self.width) return error.OutOfBounds;
 
     const texture = try self.text_engine.getGlyphTexture(char);
@@ -75,8 +75,18 @@ pub fn drawCharColorAt(self: *Grid, char: u8, color: Color, y: usize, x: usize) 
         .w = @floatFromInt(self.cell_width),
         .h = @floatFromInt(self.cell_height),
     };
-    texture.setColorMod(color.r, color.g, color.b) catch return error.ColorModUnsupported;
+
+    if (bg) |color| {
+        try self.setDrawColor(color);
+        try self.renderer.renderFillRect(dst);
+    }
+
+    texture.setColorMod(fg.r, fg.g, fg.b) catch return error.ColorModUnsupported;
     try self.renderer.renderTexture(texture, null, dst);
+}
+
+pub fn drawCharFgAt(self: *Grid, char: u8, fg: Color, y: usize, x: usize) !void {
+    try self.drawCharColorAt(char, fg, null, y, x);
 }
 
 pub fn setBackgroundColor(self: *Grid, color: Color) !void {
