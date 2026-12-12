@@ -11,11 +11,11 @@ window: Window,
 renderer: Renderer,
 text_engine: TextEngine,
 
-width: usize,
 height: usize,
+width: usize,
 
-cell_width: usize,
 cell_height: usize,
+cell_width: usize,
 
 background_color: Color,
 
@@ -45,11 +45,11 @@ pub fn init(
         .renderer = renderer,
         .text_engine = text_engine,
 
-        .width = width,
-        .height = height,
+        .height = height / text_engine.height,
+        .width = width / text_engine.width,
 
-        .cell_width = text_engine.width,
         .cell_height = text_engine.height,
+        .cell_width = text_engine.width,
 
         .background_color = bg_color,
     };
@@ -62,7 +62,11 @@ pub fn deinit(self: *Grid) void {
     self.* = undefined;
 }
 
+/// Draw the character at given position. Returns error when the given position
+/// is out of bounds.
 pub fn drawCharAt(self: *Grid, char: u8, y: usize, x: usize) !void {
+    if (y >= self.height or x >= self.width) return error.OutOfBounds;
+
     const texture = try self.text_engine.getGlyphTexture(char);
     const dst: sdl.rect.FRect = .{
         .x = @floatFromInt(x * self.cell_width),
