@@ -88,7 +88,7 @@ pub fn rescale(self: *Grid) !void {
 /// Draw the character with given foreground color, (optional) background
 /// color, and position. The alpha channel of `fg` is overridden with 255. The
 /// given position must be within bounds.
-pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: usize, x: usize) !void {
+pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: u32, x: u32) !void {
     if (y >= self.height or x >= self.width) return error.OutOfBounds;
 
     const texture = try self.text_engine.getGlyphTexture(char);
@@ -108,11 +108,11 @@ pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: usize, x
     try self.renderer.renderTexture(texture, null, dst);
 }
 
-pub fn drawCharFgAt(self: *Grid, char: u8, fg: Color, y: usize, x: usize) !void {
+pub fn drawCharFgAt(self: *Grid, char: u8, fg: Color, y: u32, x: u32) !void {
     try self.drawCharColorAt(char, fg, null, y, x);
 }
 
-pub fn setBackgroundColor(self: *Grid, color: Color) !void {
+pub fn setBackgroundColor(self: *Grid, color: Color) void {
     self.background_color = color;
 }
 
