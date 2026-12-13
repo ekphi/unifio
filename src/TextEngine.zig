@@ -68,7 +68,7 @@ pub fn calcSize(self: *TextEngine) !void {
 
 pub fn rescale(self: *TextEngine, scale: f32) !void {
     const dpi: u32 = @intFromFloat(scale * base_dpi);
-    try self.font.setSizeDpi(self.size_pt, dpi, dpi);
+    try self.font.setSizeDpi(self.size_pt, @intCast(dpi), @intCast(dpi));
     try self.calcSize();
     self.dpi = dpi;
     for (self.cache) |cache| if (cache) |texture| texture.deinit();
