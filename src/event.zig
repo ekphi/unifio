@@ -1,6 +1,6 @@
 const sdl = @import("sdl");
 
-pub const Event = union(enum) {
+pub const Event = enum {
     resized,
     rescaled,
     quit,

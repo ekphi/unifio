@@ -14,25 +14,17 @@ pub const Init = struct {
     args: [][*:0]u8,
 };
 
-pub const CallbackResult = enum {
+pub const CallbackResult = enum(u2) {
     proceed,
     exit_success,
     exit_failure,
 
     inline fn fromSdl(result: sdl.AppResult) CallbackResult {
-        return switch (result) {
-            .run => .proceed,
-            .success => .exit_success,
-            .failure => .exit_failure,
-        };
+        return @enumFromInt(@intFromEnum(result));
     }
 
     inline fn toSdl(self: CallbackResult) sdl.AppResult {
-        return switch (self) {
-            .proceed => .run,
-            .exit_success => .success,
-            .exit_failure => .failure,
-        };
+        return @enumFromInt(@intFromEnum(self));
     }
 };
 

@@ -7,7 +7,7 @@ const State = struct {
 };
 
 // The lifetime of `init.args` is only guaranteed within the init callback.
-fn init_callback(init: app.Init) !struct { State, app.CallbackResult } {
+fn initCallback(init: app.Init) !struct { State, app.CallbackResult } {
     // Usage: example [font path] [font size in points]
     const args = init.args;
     if (args.len != 3) return error.InvalidArguments;
@@ -30,7 +30,7 @@ fn init_callback(init: app.Init) !struct { State, app.CallbackResult } {
     };
 }
 
-fn iterate_callback(state: *State) !app.CallbackResult {
+fn iterateCallback(state: *State) !app.CallbackResult {
     const grid = &state.grid;
     try grid.clear();
 
@@ -47,14 +47,14 @@ fn iterate_callback(state: *State) !app.CallbackResult {
     return .proceed;
 }
 
-fn event_callback(state: *State, e: unifio.Event) !app.CallbackResult {
+fn eventCallback(state: *State, e: unifio.Event) !app.CallbackResult {
     switch (e) {
         .resized => {
-            state.grid.resize() catch return .exit_failure;
+            try state.grid.resize();
             return .proceed;
         },
         .rescaled => {
-            state.grid.rescale() catch return .exit_failure;
+            try state.grid.rescale();
             return .proceed;
         },
         .quit => return .exit_success,
@@ -62,7 +62,7 @@ fn event_callback(state: *State, e: unifio.Event) !app.CallbackResult {
     }
 }
 
-fn quit_callback(state: ?*State, _: app.CallbackResult) void {
+fn quitCallback(state: ?*State, _: app.CallbackResult) void {
     if (state) |s| {
         s.grid.deinit();
     }
@@ -71,9 +71,9 @@ fn quit_callback(state: ?*State, _: app.CallbackResult) void {
 pub fn main(init: std.process.Init) !void {
     try app.with(State).run(
         try app.convertArgs(init.arena.allocator(), init.minimal.args),
-        init_callback,
-        iterate_callback,
-        event_callback,
-        quit_callback,
+        initCallback,
+        iterateCallback,
+        eventCallback,
+        quitCallback,
     );
 }
