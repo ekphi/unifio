@@ -69,10 +69,8 @@ fn quit_callback(state: ?*State, _: app.CallbackResult) void {
 }
 
 pub fn main(init: std.process.Init) !void {
-    try app.run(
-        init.arena.allocator(),
-        init.minimal.args,
-        State,
+    try app.with(State).run(
+        try app.convertArgs(init.arena.allocator(), init.minimal.args),
         init_callback,
         iterate_callback,
         event_callback,

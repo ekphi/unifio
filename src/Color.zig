@@ -19,6 +19,16 @@ pub fn withAlpha(self: Color, a: u8) Color {
     return rgba(self.r, self.g, self.b, a);
 }
 
+/// `n` holds an RGBA color, 8 bits per channel.
+pub fn fromU32(n: u32) Color {
+    return .{
+        .r = @truncate(n >> 24),
+        .g = @truncate(n >> 16),
+        .b = @truncate(n >> 8),
+        .a = @truncate(n),
+    };
+}
+
 pub fn toSdl(self: Color) sdl.pixels.Color {
     return .{
         .r = self.r,

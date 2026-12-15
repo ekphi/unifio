@@ -36,135 +36,96 @@ pub const CallbackResult = enum {
     }
 };
 
-inline fn adaptInit(
-    comptime UserData: type,
-    comptime userInit: UserInit(UserData),
-) AppInit(UserData) {
-    return struct {
-        fn adaptedInit(init: sdl.Init) !struct { UserData, sdl.AppResult } {
-            const userdata, const result = try userInit(.{
-                .arena = init.arena,
-                .gpa = init.gpa,
-                .io = init.io,
-                .args = init.args,
-            });
-            return .{ userdata, result.toSdl() };
-        }
-    }.adaptedInit;
-}
-
-inline fn adaptIterate(
-    comptime UserData: type,
-    comptime userIterate: UserIterate(UserData),
-) AppIterate(UserData) {
-    return struct {
-        fn adaptedIterate(userdata: *UserData) !sdl.AppResult {
-            return (try userIterate(userdata)).toSdl();
-        }
-    }.adaptedIterate;
-}
-
-inline fn adaptEvent(
-    comptime UserData: type,
-    comptime userEvent: UserEvent(UserData),
-) AppEvent(UserData) {
-    return struct {
-        fn adaptedEvent(userdata: *UserData, event: sdl.events.Event) !sdl.AppResult {
-            return (try userEvent(userdata, .fromSdl(event))).toSdl();
-        }
-    }.adaptedEvent;
-}
-
-inline fn adaptQuit(
-    comptime UserData: type,
-    comptime userQuit: UserQuit(UserData),
-) AppQuit(UserData) {
-    return struct {
-        fn adaptedQuit(userdata: ?*UserData, result: sdl.AppResult) void {
-            return userQuit(userdata, .fromSdl(result));
-        }
-    }.adaptedQuit;
-}
-
-pub fn run(
-    arena: std.mem.Allocator,
-    args: std.process.Args,
-    comptime UserData: type,
-    comptime userInit: UserInit(UserData),
-    comptime userIterate: UserIterate(UserData),
-    comptime userEvent: UserEvent(UserData),
-    comptime userQuit: UserQuit(UserData),
-) !void {
-    const funcs = struct {
-        fn appInit(init: sdl.Init) !struct { UserData, sdl.AppResult } {
-            try sdl.init(init_flags);
-            errdefer sdl.quit(init_flags);
-            return adaptInit(UserData, userInit)(init);
-        }
-
-        fn appIterate(userdata: *UserData) !sdl.AppResult {
-            return adaptIterate(UserData, userIterate)(userdata);
-        }
-
-        fn appEvent(userdata: *UserData, event: sdl.events.Event) !sdl.AppResult {
-            return adaptEvent(UserData, userEvent)(userdata, event);
-        }
-
-        fn appQuit(userdata: ?*UserData, result: sdl.AppResult) void {
-            adaptQuit(UserData, userQuit)(userdata, result);
-            sdl.quit(init_flags);
-            // SDL will call `sdl.shutdown()` for us.
-        }
-
-        fn enterMainCallbacks(init: sdl.Init) !void {
-            if (0 != sdl.main_funcs.enterAppMainCallbacks(
-                @as([*]?[*:0]u8, @ptrCast(init.args.ptr))[0..init.args.len :null],
-                UserData,
-                appInit,
-                appIterate,
-                appEvent,
-                appQuit,
-            )) return error.AppRunError;
-        }
-    };
-
+pub fn convertArgs(arena: std.mem.Allocator, args: std.process.Args) ![:null]?[*:0]u8 {
     const args_slice = try args.toSlice(arena);
     const args_sentinel: [:null]?[*:0]u8 = try arena.allocSentinel(?[*:0]u8, args_slice.len, null);
     for (args_slice, 0..) |arg, i| {
         const arg_sentinel = try arena.dupeSentinel(u8, arg, 0);
         args_sentinel[i] = arg_sentinel.ptr;
     }
-    if (0 != sdl.main_funcs.runApp(args_sentinel, funcs.enterMainCallbacks)) return error.AppRunError;
+    return args_sentinel;
 }
 
-fn UserInit(UserData: type) type {
-    return fn (Init) anyerror!struct { UserData, CallbackResult };
-}
+pub fn with(UserData: type) type {
+    return struct {
+        pub const UserInit = fn (Init) anyerror!struct { UserData, CallbackResult };
+        pub const UserIterate = fn (*UserData) anyerror!CallbackResult;
+        pub const UserEvent = fn (*UserData, Event) anyerror!CallbackResult;
+        pub const UserQuit = fn (?*UserData, CallbackResult) void;
 
-fn UserIterate(UserData: type) type {
-    return fn (*UserData) anyerror!CallbackResult;
-}
+        const AppInit = fn (sdl.Init) anyerror!struct { UserData, sdl.AppResult };
+        const AppIterate = fn (*UserData) anyerror!sdl.AppResult;
+        const AppEvent = fn (*UserData, sdl.events.Event) anyerror!sdl.AppResult;
+        const AppQuit = fn (?*UserData, sdl.AppResult) void;
 
-fn UserEvent(UserData: type) type {
-    return fn (*UserData, Event) anyerror!CallbackResult;
-}
+        inline fn appInit(comptime userInit: UserInit) AppInit {
+            return struct {
+                fn appInit(init: sdl.Init) !struct { UserData, sdl.AppResult } {
+                    try sdl.init(init_flags);
+                    errdefer sdl.quit(init_flags);
 
-fn UserQuit(UserData: type) type {
-    return fn (?*UserData, CallbackResult) void;
-}
+                    // Adapter.
+                    const userdata, const result = try userInit(.{
+                        .arena = init.arena,
+                        .gpa = init.gpa,
+                        .io = init.io,
+                        .args = init.args,
+                    });
+                    return .{ userdata, result.toSdl() };
+                }
+            }.appInit;
+        }
 
-fn AppInit(UserData: type) type {
-    return fn (sdl.Init) anyerror!struct { UserData, sdl.AppResult };
-}
+        inline fn appIterate(comptime userIterate: UserIterate) AppIterate {
+            return struct {
+                fn appIterate(userdata: *UserData) !sdl.AppResult {
+                    // Adapter.
+                    return (try userIterate(userdata)).toSdl();
+                }
+            }.appIterate;
+        }
 
-fn AppIterate(UserData: type) type {
-    return fn (*UserData) anyerror!sdl.AppResult;
-}
+        inline fn appEvent(comptime userEvent: UserEvent) AppEvent {
+            return struct {
+                fn appEvent(userdata: *UserData, event: sdl.events.Event) !sdl.AppResult {
+                    // Adapter.
+                    return (try userEvent(userdata, .fromSdl(event))).toSdl();
+                }
+            }.appEvent;
+        }
 
-fn AppEvent(UserData: type) type {
-    return fn (*UserData, sdl.events.Event) anyerror!sdl.AppResult;
-}
+        inline fn appQuit(comptime userQuit: UserQuit) AppQuit {
+            return struct {
+                fn appQuit(userdata: ?*UserData, result: sdl.AppResult) void {
+                    // Adapter.
+                    userQuit(userdata, .fromSdl(result));
 
-fn AppQuit(UserData: type) type {
-    return fn (?*UserData, sdl.AppResult) void;
+                    sdl.quit(init_flags);
+                }
+            }.appQuit;
+        }
+
+        pub fn run(
+            args: [:null]?[*:0]u8,
+            userInit: UserInit,
+            userIterate: UserIterate,
+            userEvent: UserEvent,
+            userQuit: UserQuit,
+        ) !void {
+            const enterMainCallbacks = struct {
+                fn enterMainCallbacks(init: sdl.Init) !void {
+                    if (0 != sdl.main_funcs.enterAppMainCallbacks(
+                        @as([*]?[*:0]u8, @ptrCast(init.args.ptr))[0..init.args.len :null],
+                        UserData,
+                        appInit(userInit),
+                        appIterate(userIterate),
+                        appEvent(userEvent),
+                        appQuit(userQuit),
+                    )) return error.AppRunError;
+                }
+            }.enterMainCallbacks;
+
+            if (0 != sdl.main_funcs.runApp(args, enterMainCallbacks)) return error.AppRunError;
+        }
+    };
 }

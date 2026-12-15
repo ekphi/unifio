@@ -1,4 +1,5 @@
 const std = @import("std");
+const manifest = @import("build.zig.zon");
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -27,6 +28,23 @@ pub fn build(b: *std.Build) void {
             .{ .name = "sdl", .module = sdl },
         },
     });
+
+    const lib = b.addLibrary(.{
+        .name = "unifio",
+        .version = std.SemanticVersion.parse(manifest.version) catch unreachable,
+        .linkage = .dynamic,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/c_api.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{
+                .{ .name = "unifio", .module = mod },
+            },
+        }),
+    });
+
+    b.installArtifact(lib);
 
     const example = b.addExecutable(.{
         .name = "example",
