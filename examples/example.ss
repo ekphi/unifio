@@ -2,7 +2,6 @@
         (unifio))
 
 (define *args* #f)
-(define *callbacks* #f)
 (define *grid* #f)
 (define *background-color* (make-color 128 128 255))
 
@@ -47,7 +46,6 @@
 (define main
   (lambda (args)
     (set! *args* args)
-    (set! *callbacks* (make-callbacks init iterate event quit))
-    (app-run *callbacks*)))
+    (app-run (make-callbacks init iterate event quit))))
 
 (main (command-line))

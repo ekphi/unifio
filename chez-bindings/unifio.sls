@@ -28,10 +28,13 @@
 
   (define make-callbacks
     (lambda (init iterate event quit)
-      `(,(foreign-callable __collect_safe init () int)
-        ,(foreign-callable __collect_safe iterate () int)
-        ,(foreign-callable __collect_safe event (int) int)
-        ,(foreign-callable __collect_safe quit (int) void))))
+      (let ([callbacks
+             `(,(foreign-callable __collect_safe init () int)
+               ,(foreign-callable __collect_safe iterate () int)
+               ,(foreign-callable __collect_safe event (int) int)
+               ,(foreign-callable __collect_safe quit (int) void))])
+        (map lock-object callbacks)
+        callbacks)))
 
   (define app-run
     (lambda (callbacks)
