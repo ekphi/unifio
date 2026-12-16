@@ -14,7 +14,7 @@
 
           make-grid
           grid-height
-          grid-height
+          grid-width
           grid-deinit
           grid-resize
           grid-rescale
