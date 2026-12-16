@@ -1,6 +1,7 @@
 (library (unifio (0 0 0))
   (export make-callbacks
           app-run
+          app-milliseconds
           app-proceed
           app-exit-success
           app-exit-failure
@@ -42,6 +43,9 @@
              (foreign-procedure __collect_safe "unifio_app_run"
                (void* void* void* void*) stdbool)])
         (apply unifio-app-run (map foreign-callable-entry-point callbacks)))))
+
+  (define app-milliseconds
+    (foreign-procedure "unifio_app_milliseconds" () unsigned-64))
 
   (define app-proceed 0)
   (define app-exit-success 1)

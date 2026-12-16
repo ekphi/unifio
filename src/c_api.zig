@@ -65,6 +65,10 @@ export fn unifio_app_run(
     return true;
 }
 
+export fn unifio_app_milliseconds() u64 {
+    return app.milliseconds();
+}
+
 /// `bg_color` holds an RGBA color, 8 bits per channel.
 export fn unifio_grid_init(
     title: [*:0]const u8,

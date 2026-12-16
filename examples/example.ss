@@ -3,7 +3,8 @@
 
 (define *args* #f)
 (define *grid* #f)
-(define *background-color* (make-color 128 128 255))
+(define *background-color* (make-color 255 255 255))
+(define *pi* (* 4 (atan 1.0)))
 
 (define init
   (lambda ()
@@ -24,8 +25,25 @@
   (lambda ()
     (grid-clear *grid* *background-color*)
 
-    (when (and (>= (grid-height *grid*) 3) (>= (grid-width *grid*) 4))
-      (grid-draw-char *grid* #\u (make-color 255 255 255) (make-color 0 0 0) 2 2))
+    (let* ([now (/ (app-milliseconds) 1000)]
+           [r (+ 0.5 (* 0.5 (sin now)))]
+           [g (+ 0.5 (* 0.5 (sin (+ now (* 2/3 *pi*)))))]
+           [b (+ 0.5 (* 0.5 (sin (+ now (* 4/3 *pi*)))))]
+           [re (exact (fltruncate (* r 255)))]
+           [ge (exact (fltruncate (* g 255)))]
+           [be (exact (fltruncate (* b 255)))]
+           [char-at
+            (lambda (c y x)
+              (grid-draw-char *grid* c (make-color 255 255 255) (make-color re ge be) y x))]
+           [unifio-at
+            (lambda (y x)
+              (let next ([x x] [chars (string->list "UnifIO")])
+                (unless (null? chars)
+                  (char-at (car chars) y x)
+                  (next (+ x 1) (cdr chars)))))])
+
+      (when (and (>= (grid-height *grid*) 1) (>= (grid-width *grid*) 6))
+        (unifio-at 0 0)))
 
     (grid-present *grid*)
     app-proceed))

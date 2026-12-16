@@ -28,6 +28,11 @@ pub const CallbackResult = enum(u2) {
     }
 };
 
+/// Since app initialization.
+pub fn milliseconds() u64 {
+    return sdl.timer.getMillisecondsSinceInit();
+}
+
 pub fn convertArgs(arena: std.mem.Allocator, args: std.process.Args) ![:null]?[*:0]u8 {
     const args_slice = try args.toSlice(arena);
     const args_sentinel: [:null]?[*:0]u8 = try arena.allocSentinel(?[*:0]u8, args_slice.len, null);
