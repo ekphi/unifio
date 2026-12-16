@@ -20,15 +20,12 @@ cell_height: u32,
 /// In physical pixels.
 cell_width: u32,
 
-background_color: Color,
-
 /// Each process must have at most one `Grid` at a time. `height` and `width`
 /// are in logical pixels.
 pub fn init(
     title: [:0]const u8,
     height: u32,
     width: u32,
-    bg_color: Color,
     font_path: [:0]const u8,
     font_size_pt: f32,
 ) !Grid {
@@ -59,8 +56,6 @@ pub fn init(
 
         .cell_height = text_engine.height,
         .cell_width = text_engine.width,
-
-        .background_color = bg_color,
     };
 }
 
@@ -85,10 +80,10 @@ pub fn rescale(self: *Grid) !void {
     self.cell_width = self.text_engine.width;
 }
 
-/// Draw the character with given foreground color, (optional) background
-/// color, and position. The alpha channel of `fg` is overridden with 255. The
-/// given position must be within bounds.
-pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: u32, x: u32) !void {
+/// Draw the character with given foreground color, background color, and
+/// position. The alpha channel of `fg` is overridden with 255. The given
+/// position must be within bounds.
+pub fn drawChar(self: *Grid, char: u8, fg: Color, bg: Color, y: u32, x: u32) !void {
     if (y >= self.height or x >= self.width) return error.OutOfBounds;
 
     const texture = try self.text_engine.getGlyphTexture(char);
@@ -99,8 +94,8 @@ pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: u32, x: 
         .w = @floatFromInt(self.cell_width),
     };
 
-    if (bg) |color| {
-        try self.setDrawColor(color);
+    if (!bg.isTransparent()) {
+        try self.setDrawColor(bg);
         try self.renderer.renderFillRect(dst);
     }
 
@@ -108,16 +103,8 @@ pub fn drawCharColorAt(self: *Grid, char: u8, fg: Color, bg: ?Color, y: u32, x: 
     try self.renderer.renderTexture(texture, null, dst);
 }
 
-pub fn drawCharFgAt(self: *Grid, char: u8, fg: Color, y: u32, x: u32) !void {
-    try self.drawCharColorAt(char, fg, null, y, x);
-}
-
-pub fn setBackgroundColor(self: *Grid, color: Color) void {
-    self.background_color = color;
-}
-
-pub fn clear(self: Grid) !void {
-    try self.setDrawColor(self.background_color);
+pub fn clear(self: Grid, color: Color) !void {
+    try self.setDrawColor(color);
     try self.renderer.clear();
 }
 

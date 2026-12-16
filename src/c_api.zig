@@ -70,7 +70,6 @@ export fn unifio_grid_init(
     title: [*:0]const u8,
     height: u32,
     width: u32,
-    bg_color: u32,
     font_path: [*:0]const u8,
     font_size_pt: f32,
 ) ?*Grid {
@@ -80,7 +79,6 @@ export fn unifio_grid_init(
         std.mem.span(title),
         height,
         width,
-        .fromU32(bg_color),
         std.mem.span(font_path),
         font_size_pt,
     ) catch return null;
@@ -109,36 +107,13 @@ export fn unifio_grid_rescale(grid: *Grid) bool {
     return true;
 }
 
-export fn unifio_grid_draw_char_color_at(
-    grid: *Grid,
-    char: u8,
-    fg: u32,
-    bg: u32,
-    y: u32,
-    x: u32,
-) bool {
-    const bg_opt: ?unifio.Color = if (bg == 0) null else .fromU32(bg);
-    grid.drawCharColorAt(char, .fromU32(fg), bg_opt, y, x) catch return false;
+export fn unifio_grid_draw_char(grid: *Grid, char: u8, fg: u32, bg: u32, y: u32, x: u32) bool {
+    grid.drawChar(char, .fromU32(fg), .fromU32(bg), y, x) catch return false;
     return true;
 }
 
-export fn unifio_grid_draw_char_fg_at(
-    grid: *Grid,
-    char: u8,
-    fg: u32,
-    y: u32,
-    x: u32,
-) bool {
-    grid.drawCharFgAt(char, .fromU32(fg), y, x) catch return false;
-    return true;
-}
-
-export fn unifio_grid_set_background_color(grid: *Grid, color: u32) void {
-    grid.setBackgroundColor(.fromU32(color));
-}
-
-export fn unifio_grid_clear(grid: *Grid) bool {
-    grid.clear() catch return false;
+export fn unifio_grid_clear(grid: *Grid, color: u32) bool {
+    grid.clear(.fromU32(color)) catch return false;
     return true;
 }
 

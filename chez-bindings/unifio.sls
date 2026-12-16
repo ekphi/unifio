@@ -18,9 +18,7 @@
           grid-deinit
           grid-resize
           grid-rescale
-          grid-draw-char-color-at
-          grid-draw-char-fg-at
-          grid-set-background-color
+          grid-draw-char
           grid-clear
           grid-present)
 
@@ -58,7 +56,7 @@
 
   (define make-grid
     (foreign-procedure "unifio_grid_init"
-      (string unsigned-32 unsigned-32 unsigned-32 string single-float) void*))
+      (string unsigned-32 unsigned-32 string single-float) void*))
 
   (define grid-height
     (foreign-procedure "unifio_grid_height" (void*) unsigned-32))
@@ -75,20 +73,12 @@
   (define grid-rescale
     (foreign-procedure "unifio_grid_rescale" (void*) stdbool))
 
-  (define grid-draw-char-color-at
-    (foreign-procedure "unifio_grid_draw_char_color_at"
-      (void* unsigned-8 unsigned-32 unsigned-32 unsigned-32 unsigned-32) stdbool))
-
-  (define grid-draw-char-fg-at
-    (foreign-procedure "unifio_grid_draw_char_fg_at"
-      (void* unsigned-8 unsigned-32 unsigned-32 unsigned-32) stdbool))
-
-  (define grid-set-background-color
-    (foreign-procedure "unifio_grid_set_background_color"
-      (void* unsigned-32) void))
+  (define grid-draw-char
+    (foreign-procedure "unifio_grid_draw_char"
+      (void* char unsigned-32 unsigned-32 unsigned-32 unsigned-32) stdbool))
 
   (define grid-clear
-    (foreign-procedure "unifio_grid_clear" (void*) stdbool))
+    (foreign-procedure "unifio_grid_clear" (void* unsigned-32) stdbool))
 
   (define grid-present
     (foreign-procedure "unifio_grid_present" (void*) stdbool)))

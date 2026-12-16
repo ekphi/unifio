@@ -47,6 +47,10 @@ pub fn toTtf(self: Color) sdl.ttf.Color {
     };
 }
 
+pub fn isTransparent(self: Color) bool {
+    return self.r == 0 and self.g == 0 and self.b == 0 and self.a == 0;
+}
+
 pub const transparent = rgba(0, 0, 0, 0);
 
 pub const black = rgb(0, 0, 0);

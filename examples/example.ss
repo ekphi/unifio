@@ -4,6 +4,7 @@
 (define *args* #f)
 (define *callbacks* #f)
 (define *grid* #f)
+(define *background-color* (make-color 128 128 255))
 
 (define init
   (lambda ()
@@ -12,7 +13,6 @@
              "UnifIO Example"
              600
              800
-             (make-color 128 128 255)
              (cadr *args*)
              (inexact (string->number (caddr *args*))))])
       (if grid
@@ -23,15 +23,21 @@
 
 (define iterate
   (lambda ()
-    (grid-clear *grid*)
+    (grid-clear *grid* *background-color*)
+
+    (when (and (>= (grid-height *grid*) 3) (>= (grid-width *grid*) 4))
+      (grid-draw-char *grid* #\u (make-color 255 255 255) (make-color 0 0 0) 2 2))
+
     (grid-present *grid*)
     app-proceed))
 
 (define event
   (lambda (e)
-    (if (= e event-quit)
-      app-exit-success
-      app-proceed)))
+    (cond
+      [(= e event-resized) (grid-resize *grid*) app-proceed]
+      [(= e event-rescaled) (grid-rescale *grid*) app-proceed]
+      [(= e event-quit) app-exit-success]
+      [else app-proceed])))
 
 (define quit
   (lambda (_result)
