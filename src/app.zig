@@ -86,7 +86,8 @@ pub fn with(UserData: type) type {
             return struct {
                 fn appEvent(userdata: *UserData, event: sdl.events.Event) !sdl.AppResult {
                     // Adapter.
-                    return (try userEvent(userdata, .fromSdl(event))).toSdl();
+                    const e = Event.fromSdl(event) orelse return .run;
+                    return (try userEvent(userdata, e)).toSdl();
                 }
             }.appEvent;
         }

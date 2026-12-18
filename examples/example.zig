@@ -79,23 +79,19 @@ fn eventCallback(state: *State, e: unifio.Event) !app.CallbackResult {
                     else => {},
                 }
             }
-            if (c.key != .unknown) state.pressed_char = c.key.toChar();
-
-            return .proceed;
+            state.pressed_char = c.key.toChar();
         },
         .resized => {
             try grid.resize();
             if (box.y + (box.h + 1) > grid.height) box.y = grid.height -| (box.h + 1);
             if (box.x + box.w > grid.width) box.x = grid.width -| box.w;
-            return .proceed;
         },
-        .rescaled => {
-            try grid.rescale();
-            return .proceed;
-        },
+        .rescaled => try grid.rescale(),
         .quit => return .exit_success,
-        else => return .proceed,
+        else => {},
     }
+
+    return .proceed;
 }
 
 fn quitCallback(state: ?*State, _: app.CallbackResult) void {

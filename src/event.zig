@@ -9,32 +9,160 @@ pub const Event = union(enum) {
 
     quit,
 
-    unknown,
-
-    pub fn fromSdl(event: sdl.events.Event) Event {
+    pub fn fromSdl(event: sdl.events.Event) ?Event {
         return switch (event) {
-            .key_down => |k| .{ .combo_pressed = .fromSdl(k) },
-            .key_up => |k| .{ .combo_released = .fromSdl(k) },
+            .key_down => |k| .{ .combo_pressed = Combo.fromSdl(k) orelse return null },
+            .key_up => |k| .{ .combo_released = Combo.fromSdl(k) orelse return null },
 
             .window_resized => .resized,
             .window_display_scale_changed => .rescaled,
 
             .quit => .quit,
 
-            else => .unknown,
+            else => null,
         };
     }
 };
 
 pub const Combo = struct {
     key: Key,
-    modifiers: Modifiers,
+    mod: Modifiers,
 
-    pub fn fromSdl(keyboard: sdl.events.Keyboard) Combo {
-        const mod = keyboard.mod;
-        const shift = mod.left_shift or mod.right_shift;
+    pub fn fromSdl(keyboard: sdl.events.Keyboard) ?Combo {
+        const shift = keyboard.mod.left_shift or keyboard.mod.right_shift;
 
-        const key: Key = if (keyboard.key) |k| switch (k) {
+        const key = Key.fromSdl(keyboard.key orelse return null, shift) orelse return null;
+        const mod: Modifiers = .fromSdl(keyboard.mod);
+
+        return .{ .key = key, .mod = mod };
+    }
+};
+
+pub const Modifiers = struct {
+    alt: bool = false,
+    ctrl: bool = false,
+    gui: bool = false,
+
+    pub fn fromSdl(modifiers: sdl.keycode.KeyModifier) Modifiers {
+        return .{
+            .alt = modifiers.left_alt or modifiers.right_alt,
+            .ctrl = modifiers.left_control or modifiers.right_control,
+            .gui = modifiers.left_gui or modifiers.right_gui,
+        };
+    }
+};
+
+pub const Key = enum(u8) {
+    escape,
+    enter,
+    delete,
+    backspace,
+
+    // All the ASCII printable characters (32-126).
+    space = 32,
+    exclaim,
+    quote,
+    hash,
+    dollar,
+    percent,
+    ampersand,
+    apostrophe,
+    lparen,
+    rparen,
+    asterisk,
+    plus,
+    comma,
+    minus,
+    period,
+    slash,
+
+    zero,
+    one,
+    two,
+    three,
+    four,
+    five,
+    six,
+    seven,
+    eight,
+    nine,
+
+    colon,
+    semicolon,
+    less,
+    equal,
+    greater,
+    question,
+    at,
+
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+    G,
+    H,
+    I,
+    J,
+    K,
+    L,
+    M,
+    N,
+    O,
+    P,
+    Q,
+    R,
+    S,
+    T,
+    U,
+    V,
+    W,
+    X,
+    Y,
+    Z,
+
+    lbracket,
+    backslash,
+    rbracket,
+    caret,
+    underscore,
+    grave,
+
+    a,
+    b,
+    c,
+    d,
+    e,
+    f,
+    g,
+    h,
+    i,
+    j,
+    k,
+    l,
+    m,
+    n,
+    o,
+    p,
+    q,
+    r,
+    s,
+    t,
+    u,
+    v,
+    w,
+    x,
+    y,
+    z,
+
+    lbrace,
+    pipe,
+    rbrace,
+    tilde,
+
+    pub fn fromSdl(key: sdl.keycode.Keycode, shift: bool) ?Key {
+        return switch (key) {
             .escape => .escape,
             .return_key => .enter,
             .delete => .delete,
@@ -109,141 +237,15 @@ pub const Combo = struct {
             .pipe => .pipe,
             .right_brace => .rbrace,
             .tilde => .tilde,
-            else => .unknown,
-        } else .unknown;
 
-        const modifiers: Modifiers = .{
-            .alt = mod.left_alt or mod.right_alt,
-            .ctrl = mod.left_control or mod.right_control,
-            .gui = mod.left_gui or mod.right_gui,
+            else => null,
         };
-
-        return .{ .key = key, .modifiers = modifiers };
     }
 
-    /// For character keys, only all the ASCII printable characters (32-126)
-    /// are included.
-    pub const Key = enum(u8) {
-        escape,
-        enter,
-        delete,
-        backspace,
-
-        space = 32,
-        exclaim,
-        quote,
-        hash,
-        dollar,
-        percent,
-        ampersand,
-        apostrophe,
-        lparen,
-        rparen,
-        asterisk,
-        plus,
-        comma,
-        minus,
-        period,
-        slash,
-
-        zero,
-        one,
-        two,
-        three,
-        four,
-        five,
-        six,
-        seven,
-        eight,
-        nine,
-
-        colon,
-        semicolon,
-        less,
-        equal,
-        greater,
-        question,
-        at,
-
-        A,
-        B,
-        C,
-        D,
-        E,
-        F,
-        G,
-        H,
-        I,
-        J,
-        K,
-        L,
-        M,
-        N,
-        O,
-        P,
-        Q,
-        R,
-        S,
-        T,
-        U,
-        V,
-        W,
-        X,
-        Y,
-        Z,
-
-        lbracket,
-        backslash,
-        rbracket,
-        caret,
-        underscore,
-        grave,
-
-        a,
-        b,
-        c,
-        d,
-        e,
-        f,
-        g,
-        h,
-        i,
-        j,
-        k,
-        l,
-        m,
-        n,
-        o,
-        p,
-        q,
-        r,
-        s,
-        t,
-        u,
-        v,
-        w,
-        x,
-        y,
-        z,
-
-        lbrace,
-        pipe,
-        rbrace,
-        tilde,
-
-        unknown = 255,
-
-        /// Returns the corresponding ASCII code for the key, or `null` if the
-        /// key does not represent a printable character.
-        pub fn toChar(self: Key) ?u8 {
-            const code = @intFromEnum(self);
-            return if (32 <= code and code <= 126) code else null;
-        }
-    };
-
-    pub const Modifiers = struct {
-        alt: bool = false,
-        ctrl: bool = false,
-        gui: bool = false,
-    };
+    /// Returns the corresponding ASCII code for the key, or `null` if the
+    /// key does not represent a printable character.
+    pub fn toChar(self: Key) ?u8 {
+        const code = @intFromEnum(self);
+        return if (32 <= code and code <= 126) code else null;
+    }
 };
