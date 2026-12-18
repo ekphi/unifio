@@ -53,10 +53,11 @@ pub const Modifiers = struct {
 };
 
 pub const Key = enum(u8) {
-    escape,
+    escape = 1,
     enter,
+    /// Backspace on the keyboard. Performs backward delete in text editing,
+    /// but retains delete semantics in other contexts.
     delete,
-    backspace,
 
     // All the ASCII printable characters (32-126).
     space = 32,
@@ -165,8 +166,7 @@ pub const Key = enum(u8) {
         return switch (key) {
             .escape => .escape,
             .return_key => .enter,
-            .delete => .delete,
-            .backspace => .backspace,
+            .backspace => .delete,
 
             .space => .space,
             .exclaim => .exclaim,
