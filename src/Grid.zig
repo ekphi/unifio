@@ -80,7 +80,7 @@ pub fn rescale(self: *Grid) !void {
     self.cell_width = self.text_engine.width;
 }
 
-/// Draw the character with given foreground color, background color, and
+/// Draws the character with given foreground color, background color, and
 /// position. The alpha channel of `fg` is overridden with 255. The given
 /// position must be within bounds.
 pub fn drawChar(self: *Grid, char: u8, fg: Color, bg: Color, y: u32, x: u32) !void {

@@ -75,9 +75,9 @@ pub fn rescale(self: *TextEngine, scale: f32) !void {
     self.cache = @splat(null);
 }
 
-/// Printable ASCII only.
+/// ASCII printable characters only.
 pub fn getGlyphTexture(self: *TextEngine, char: u8) !sdl.render.Texture {
-    if (!(32 <= char and char <= 126)) return error.CharNotPrintable;
+    if (!(32 <= char and char <= 126)) return error.CharUnsupported;
     if (self.cache[char - 32]) |texture| return texture;
 
     const white: Color = .white;
